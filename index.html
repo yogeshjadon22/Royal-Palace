@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Royal Palace App</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+<h2>Login</h2>
+<input id="email" placeholder="Email"><br><br>
+<input id="password" type="password" placeholder="Password"><br><br>
+<button onclick="login()">Login</button>
+
+<h2>Palaces</h2>
+<div id="app"></div>
+
+<script>
+let user = null;
+
+function login(){
+  const email = document.getElementById("email").value;
+  const pass = document.getElementById("password").value;
+  if(email && pass){
+    user = email;
+    alert("Logged in as " + email);
+    loadPalaces();
+  }
+}
+
+const palaces = [
+{name:"Maharaja Palace", price:25000},
+{name:"Golden Heritage Fort", price:40000},
+{name:"Royal Lake Palace", price:55000}
+];
+
+function loadPalaces(){
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  palaces.forEach(p=>{
+    const div = document.createElement("div");
+    div.innerHTML = `<h3>${p.name}</h3><p>₹${p.price}</p>`;
+    const btn = document.createElement("button");
+    btn.innerText = "Book";
+    btn.onclick = ()=>pay(p);
+    div.appendChild(btn);
+    app.appendChild(div);
+  });
+}
+
+function pay(p){
+  const options = {
+    key: "RAZORPAY_KEY_HERE",
+    amount: p.price * 100,
+    currency: "INR",
+    name: "Royal Palace",
+    description: p.name,
+    handler: function(res){
+      alert("Payment success: " + res.razorpay_payment_id);
+    }
+  };
+  const rzp = new Razorpay(options);
+  rzp.open();
+}
+</script>
+</body>
+</html>
